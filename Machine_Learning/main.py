@@ -15,10 +15,72 @@ from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans
 import numpy as np
 import logging
+import requests
+import boto3
+import os
+
+from botocore.exceptions import ClientError
+
+
+# def get_secret():
+
+#     secret_name = os.getenv('WEATHER_API_KEY')
+#     # region_name = "ap-southeast-4"
+
+#     # Create a Secrets Manager client
+#     session = boto3.session.Session()
+#     client = session.client(
+#         service_name='secretsmanager',
+#         # region_name=region_name
+#     )
+
+#     try:
+#         get_secret_value_response = client.get_secret_value(
+#             SecretId=secret_name
+#         )
+#     except ClientError as e:
+#         # For a list of exceptions thrown, see
+#         # https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_GetSecretValue.html
+#         raise e
+
+#     secret = get_secret_value_response['SecretString']
 
 
 
 app = FastAPI()
+def get_weather_api_key():
+    """Retrieve the weather API key from AWS Secrets Manager"""
+    secret_name = os.getenv("WEATHER_API_KEY")  # This should be the *name* of the secret, not the key itself
+
+    if not secret_name:
+        raise HTTPException(status_code=500, detail="Secret name not configured in environment variables")
+
+    session = boto3.session.Session()
+    client = session.client(service_name='secretsmanager')
+
+    try:
+        response = client.get_secret_value(SecretId=secret_name)
+        secret = response['SecretString']
+        return secret
+    except ClientError as e:
+        raise HTTPException(status_code=500, detail=f"Failed to retrieve secret: {str(e)}")
+
+@app.get("/api/forecast")
+def get_forecast(city: str = Query(..., description="City to get forecast for")):
+    try:
+        api_key = get_weather_api_key()
+
+        url = f"https://api.weatherapi.com/v1/forecast.json?key={api_key}&q={city}&days=3"
+        response = requests.get(url)
+        response.raise_for_status()
+
+        data = response.json()
+        if "error" in data:
+            return {"error": data["error"]["message"]}
+
+        return data["forecast"]["forecastday"]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching forecast: {str(e)}")
 
 
 # CORS middleware for handling requests from different origins

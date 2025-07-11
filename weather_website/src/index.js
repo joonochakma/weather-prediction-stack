@@ -11,6 +11,44 @@ import NoPage from "./NoPage"; // Importing a component for handling 404 pages
 import Layout from "./Layout"; // Importing the main layout component
 import FAQ from "./pages/faq/FAQ"; // Importing the FAQ component
 import About from "./pages/about/About"; // Importing the About component
+import {createStore} from 'redux';
+
+// let store = createStore(reducer);
+
+//store (globalized state)
+
+const Increment = () =>{
+  return {
+    type: "increment",
+  };
+};
+const Decrement = () => {
+  return {
+    type: "decrement",
+  };
+};
+
+//Action (increment)
+const counter = (state = 0, action ) => {
+  switch (action.type) {
+    case "increment":
+      return state + 1;
+    case "decrement":
+      return state - 1;
+    default:
+      return state;
+  }
+}
+
+let store = createStore(counter);
+
+//reducer 
+
+//displaying 
+store.subscribe (() => console.log(store.getState()));
+
+//dispatch
+store.dispatch(Increment());
 
 // Creating the root element for the React app
 const root = ReactDOM.createRoot(document.getElementById("root"));

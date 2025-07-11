@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.830.0",
+    "react-redux": "^9.1.2",
+    "redux": "^5.0.1"
+  }
+}

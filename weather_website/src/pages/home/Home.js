@@ -1,8 +1,12 @@
 import React, { useState } from "react";
 import "./Home.css";
 import australianCities from "./australian_cities.json"; // Import the list of Australian cities
+import { useEffect} from "react";
 
 function Home() {
+
+  
+
   // State variables for managing city input, filtered cities, weather data, and errors
   const [city, setCity] = useState(""); // Current input city
   const [filteredCities, setFilteredCities] = useState([]); // List of cities matching the input
@@ -11,13 +15,14 @@ function Home() {
   const [error, setError] = useState(""); // Error messages for user feedback
   const [forecastIndex, setForecastIndex] = useState(0); // Index to track the current forecast day
 
-  const API_KEY = "b46fb33a5a464949a51160836242510"; // Your weather API key
+  // const API_KEY = "b46fb33a5a464949a51160836242510"; // Your weather API key
 
   // Mapping of weather conditions to icons
   const weatherIcons = {
     Sunny: "sunny.svg",
     Cloudy: "cloudy.svg",
     Rainy: "rainy.svg",
+    Overcast: "overcast.svg",
   };
 
   // Handle changes in the city input field
@@ -39,39 +44,63 @@ function Home() {
   };
 
   // Fetch the 3-day weather forecast for the selected city
+  // const fetchForecast = async () => {
+  //   if (city) {
+  //     try {
+  //       const response = await fetch(
+  //         `https://api.weatherapi.com/v1/forecast.json?key=${apiKey}&q=${city}&days=3`
+  //       );
+  //       const data = await response.json(); // Parse the JSON response
+
+  //       // Check for errors in the API response
+  //       if (data.error) {
+  //         setError("Error fetching forecast. Please try again."); // Display error message
+  //         setForecastData(null); // Clear any previous forecast data
+  //         return;
+  //       }
+
+  //       // Store the fetched forecast data and reset the error message
+  //       setForecastData(data.forecast.forecastday);
+  //       setError("");
+  //       setForecastIndex(0); // Reset index to show the first day's forecast
+  //     } catch (error) {
+  //       console.error("Error fetching forecast data:", error); // Log any fetch errors
+  //       setError("Error fetching forecast data. Please try again later."); // Display a user-friendly error message
+  //       setForecastData(null); // Clear any forecast data
+  //     }
+  //   }
+  // };
   const fetchForecast = async () => {
     if (city) {
       try {
-        const response = await fetch(
-          `https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${city}&days=3`
-        );
-        const data = await response.json(); // Parse the JSON response
-
-        // Check for errors in the API response
+        const response = await fetch(`/api/forecast?city=${encodeURIComponent(city)}`);
+        const data = await response.json();
+  
         if (data.error) {
-          setError("Error fetching forecast. Please try again."); // Display error message
-          setForecastData(null); // Clear any previous forecast data
+          setError(data.error);
+          setForecastData(null);
           return;
         }
-
-        // Store the fetched forecast data and reset the error message
-        setForecastData(data.forecast.forecastday);
+  
+        setForecastData(data);  // data is already forecastday[]
         setError("");
-        setForecastIndex(0); // Reset index to show the first day's forecast
+        setForecastIndex(0);
       } catch (error) {
-        console.error("Error fetching forecast data:", error); // Log any fetch errors
-        setError("Error fetching forecast data. Please try again later."); // Display a user-friendly error message
-        setForecastData(null); // Clear any forecast data
+        console.error("Error fetching forecast data:", error);
+        setError("Error fetching forecast data. Please try again later.");
+        setForecastData(null);
       }
     }
   };
+  
 
   // Get the appropriate weather icon based on the condition
   const getWeatherIcon = (state) => {
     const formattedState = state.toLowerCase(); // Normalize the weather state for comparison
     if (formattedState.includes("sun")) return weatherIcons.Sunny; // Return sunny icon for sunny conditions
     if (formattedState.includes("cloud")) return weatherIcons.Cloudy; // Return cloudy icon for cloudy conditions
-    if (formattedState.includes("rain")) return weatherIcons.Rainy; // Return rainy icon for rainy conditions
+    if (formattedState.includes("rain")) return weatherIcons.Rainy;
+    if (formattedState.includes("overcast")) return weatherIcons.Overcast; // Return rainy icon for rainy conditions
     return null; // Default case for no matching condition
   };
 
